@@ -83,7 +83,6 @@ spec:
     - matchName: itorrents.org
     - matchName: movies-api.accel.li
     - matchName: nyaa.si
-    - matchName: oldgreektracker.xyz
     - matchName: rutracker.org
     - matchName: yts.gg
     toPorts:

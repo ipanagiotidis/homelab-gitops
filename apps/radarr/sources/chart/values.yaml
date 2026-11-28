@@ -25,6 +25,9 @@ controllers:
           repository: reg.yiannis.io/proxy-dockerhub/linuxserver/radarr
           # -- pinned to latest stable release tag: 6.4.4.10685-ls321
           digest: sha256:ea6822c956d26db648b237919f41340318f32e5b7dcc4ba702cf256a0f5f3c12
+        env:
+          # /run/radarr-temp is root-owned with CHOWN deliberately dropped.
+          TMPDIR: /tmp
         # Configure the container-specific securityContext
         securityContext:
           allowPrivilegeEscalation: false
