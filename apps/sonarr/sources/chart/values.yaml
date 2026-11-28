@@ -28,9 +28,6 @@ controllers:
         env:
           # /run/sonarr-temp is root-owned with CHOWN deliberately dropped.
           TMPDIR: /tmp
-          # TEMPORARY password recovery: keep Authentik/CNP protection in place.
-          # Save new credentials with Forms in the UI, then REMOVE and sync this override.
-          SONARR__AUTH__METHOD: External
         # Configure the container-specific securityContext
         securityContext:
           allowPrivilegeEscalation: false
