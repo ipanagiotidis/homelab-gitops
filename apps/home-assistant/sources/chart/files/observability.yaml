@@ -1,16 +1,322 @@
+# Entity IDs verified against the enabled HA registry on 2026-11-28.
+# Display names do not rename entities. Update references here if IDs change in HA.
 title: Home Observability
 views:
   - title: Overview
     path: overview
-    cards:
-      - type: markdown
-        content: |
-          # Home observability
-          Software setup is ready for onboarding. Sensors have not arrived yet.
-
-          Add MQTT using the internal TLS broker, then pair devices after the
-          Zigbee coordinator has a reserved IP and its network policy is approved.
-
-          Room temperature, humidity, CO2, cabinet conditions, and battery
-          cards can be added when real entity IDs are known. Detailed history
-          is retained for 30 days; eligible hourly statistics remain longer.
+    icon: mdi:home-analytics
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Room climate
+            icon: mdi:home-thermometer
+          - type: tile
+            entity: sensor.5179_2c1d_temperature
+            name: Living room Govee temperature
+            tap_action:
+              action: more-info
+          - type: tile
+            entity: sensor.5179_2c1d_humidity
+            name: Living room Govee humidity
+            tap_action:
+              action: more-info
+          - type: tile
+            entity: sensor.0xb0e8e8fffe670291_temperature
+            name: Kitchen temperature
+            tap_action:
+              action: more-info
+          - type: tile
+            entity: sensor.0xb0e8e8fffe670291_humidity
+            name: Kitchen humidity
+            tap_action:
+              action: more-info
+          - type: tile
+            entity: sensor.bedroom_govee_1_temperature
+            name: Bedroom temperature
+            tap_action:
+              action: more-info
+          - type: tile
+            entity: sensor.bedroom_govee_1_humidity
+            name: Bedroom humidity
+            tap_action:
+              action: more-info
+          - type: tile
+            entity: sensor.bedroom_2_govee_2_temperature
+            name: Bedroom 2 temperature
+            tap_action:
+              action: more-info
+          - type: tile
+            entity: sensor.bedroom_2_govee_2_humidity
+            name: Bedroom 2 humidity
+            tap_action:
+              action: more-info
+          - type: history-graph
+            title: Room temperatures - 24 hours
+            hours_to_show: 24
+            entities:
+              - entity: sensor.5179_2c1d_temperature
+                name: Living room
+              - entity: sensor.0xb0e8e8fffe670291_temperature
+                name: Kitchen
+              - entity: sensor.bedroom_govee_1_temperature
+                name: Bedroom
+              - entity: sensor.bedroom_2_govee_2_temperature
+                name: Bedroom 2
+      - type: grid
+        cards:
+          - type: heading
+            heading: Living room - air and presence
+            icon: mdi:air-filter
+          - type: tile
+            entity: sensor.bedroom_apollo_msr_2_co2
+            name: Carbon dioxide
+            tap_action:
+              action: more-info
+          - type: tile
+            entity: binary_sensor.bedroom_apollo_msr_2_radar_target
+            name: Presence
+            tap_action:
+              action: more-info
+          - type: tile
+            entity: binary_sensor.bedroom_apollo_msr_2_radar_moving_target
+            name: Motion
+            tap_action:
+              action: more-info
+          - type: tile
+            entity: sensor.bedroom_apollo_msr_2_ltr390_light
+            name: Illuminance
+            tap_action:
+              action: more-info
+          - type: history-graph
+            title: CO2 - 24 hours
+            hours_to_show: 24
+            entities:
+              - entity: sensor.bedroom_apollo_msr_2_co2
+                name: Apollo CO2
+          - type: history-graph
+            title: Presence - 24 hours
+            hours_to_show: 24
+            entities:
+              - entity: binary_sensor.bedroom_apollo_msr_2_radar_target
+                name: Presence
+              - entity: binary_sensor.bedroom_apollo_msr_2_radar_moving_target
+                name: Motion
+      - type: grid
+        cards:
+          - type: heading
+            heading: Living room comparison
+            icon: mdi:compare-horizontal
+          - type: tile
+            entity: sensor.0xb0e8e8fffe996747_temperature
+            name: Living room SONOFF temperature
+            tap_action:
+              action: more-info
+          - type: tile
+            entity: sensor.0xb0e8e8fffe996747_humidity
+            name: Living room SONOFF humidity
+            tap_action:
+              action: more-info
+          - type: history-graph
+            title: Living room temperature comparison - 24 hours
+            hours_to_show: 24
+            entities:
+              - entity: sensor.5179_2c1d_temperature
+                name: Govee
+              - entity: sensor.0xb0e8e8fffe996747_temperature
+                name: SONOFF
+          - type: history-graph
+            title: Living room humidity comparison - 24 hours
+            hours_to_show: 24
+            entities:
+              - entity: sensor.5179_2c1d_humidity
+                name: Govee
+              - entity: sensor.0xb0e8e8fffe996747_humidity
+                name: SONOFF
+          - type: markdown
+            content: >-
+              Compare sensors side by side, away from sunlight, drafts and heat
+              sources, after their readings settle. Different reporting intervals
+              can cause short-lived differences. Agreement does not establish
+              accuracy; use a trusted reference before applying calibration.
+              This dashboard does not change calibration offsets.
+      - type: grid
+        cards:
+          - type: heading
+            heading: Homelab cabinet
+            icon: mdi:server
+          - type: tile
+            entity: sensor.0xb0e8e8fffe670610_temperature
+            name: Cabinet temperature
+            tap_action:
+              action: more-info
+          - type: tile
+            entity: sensor.0xb0e8e8fffe670610_humidity
+            name: Cabinet humidity
+            tap_action:
+              action: more-info
+          - type: history-graph
+            title: Cabinet temperature - 24 hours
+            hours_to_show: 24
+            entities:
+              - entity: sensor.0xb0e8e8fffe670610_temperature
+                name: Cabinet
+          - type: history-graph
+            title: Cabinet humidity - 24 hours
+            hours_to_show: 24
+            entities:
+              - entity: sensor.0xb0e8e8fffe670610_humidity
+                name: Cabinet
+          - type: markdown
+            content: >-
+              Cabinet readings measure the air inside the furniture, not CPU or
+              disk temperatures. Tap a sensor for its history. Missing readings
+              remain unknown or unavailable; they are not replaced with zero.
+  - title: Trends
+    path: trends
+    icon: mdi:chart-line
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Room trends
+            icon: mdi:home-thermometer
+          - type: statistics-graph
+            title: Room temperature - 7 days
+            chart_type: line
+            period: hour
+            days_to_show: 7
+            stat_types: [mean]
+            entities:
+              - entity: sensor.5179_2c1d_temperature
+                name: Living room Govee
+              - entity: sensor.0xb0e8e8fffe996747_temperature
+                name: Living room SONOFF
+              - entity: sensor.0xb0e8e8fffe670291_temperature
+                name: Kitchen
+              - entity: sensor.bedroom_govee_1_temperature
+                name: Bedroom
+              - entity: sensor.bedroom_2_govee_2_temperature
+                name: Bedroom 2
+          - type: statistics-graph
+            title: Room humidity - 7 days
+            chart_type: line
+            period: hour
+            days_to_show: 7
+            stat_types: [mean]
+            entities:
+              - entity: sensor.5179_2c1d_humidity
+                name: Living room Govee
+              - entity: sensor.0xb0e8e8fffe996747_humidity
+                name: Living room SONOFF
+              - entity: sensor.0xb0e8e8fffe670291_humidity
+                name: Kitchen
+              - entity: sensor.bedroom_govee_1_humidity
+                name: Bedroom
+              - entity: sensor.bedroom_2_govee_2_humidity
+                name: Bedroom 2
+      - type: grid
+        cards:
+          - type: heading
+            heading: Air and cabinet trends
+            icon: mdi:chart-timeline-variant
+          - type: statistics-graph
+            title: CO2 - 7 days
+            chart_type: line
+            period: hour
+            days_to_show: 7
+            stat_types: [mean]
+            entities:
+              - entity: sensor.bedroom_apollo_msr_2_co2
+                name: Apollo CO2
+          - type: statistics-graph
+            title: Cabinet temperature - 7 days
+            chart_type: line
+            period: hour
+            days_to_show: 7
+            stat_types: [min, mean, max]
+            entities:
+              - entity: sensor.0xb0e8e8fffe670610_temperature
+                name: Cabinet
+          - type: statistics-graph
+            title: Cabinet humidity - 7 days
+            chart_type: line
+            period: hour
+            days_to_show: 7
+            stat_types: [mean]
+            entities:
+              - entity: sensor.0xb0e8e8fffe670610_humidity
+                name: Cabinet
+          - type: markdown
+            content: >-
+              Charts use hourly statistics. Newly added sensors only show data
+              collected since onboarding; the newest hour may not appear yet.
+              Detailed history is configured for 30 days, with eligible hourly
+              statistics retained longer. No alert thresholds are configured here.
+  - title: Device health
+    path: devices
+    icon: mdi:heart-pulse
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Battery-powered sensors
+            icon: mdi:battery-heart
+          - type: entities
+            title: Battery levels
+            show_header_toggle: false
+            entities:
+              - entity: sensor.5179_2c1d_battery
+                name: Living room Govee
+              - entity: sensor.0xb0e8e8fffe996747_battery
+                name: Living room SONOFF
+              - entity: sensor.0xb0e8e8fffe670291_battery
+                name: Kitchen
+              - entity: sensor.bedroom_govee_1_battery
+                name: Bedroom
+              - entity: sensor.bedroom_2_govee_2_battery
+                name: Bedroom 2
+              - entity: sensor.0xb0e8e8fffe670610_battery
+                name: Cabinet
+          - type: markdown
+            content: >-
+              Battery values are reported by the sensors and may update slowly.
+              A retained reading alone is not proof that a sensor is reachable.
+      - type: grid
+        cards:
+          - type: heading
+            heading: Connectivity
+            icon: mdi:lan-connect
+          - type: tile
+            entity: binary_sensor.zigbee2mqtt_bridge_connection_state
+            name: Zigbee2MQTT
+            tap_action:
+              action: more-info
+          - type: tile
+            entity: binary_sensor.slzb_06p10u_ethernet
+            name: SMLIGHT Ethernet
+            tap_action:
+              action: more-info
+          - type: tile
+            entity: binary_sensor.bedroom_apollo_msr_2_online
+            name: Apollo online
+            tap_action:
+              action: more-info
+          - type: entities
+            title: Device diagnostics
+            show_header_toggle: false
+            entities:
+              - entity: sensor.bedroom_apollo_msr_2_rssi
+                name: Apollo Wi-Fi signal
+              - entity: sensor.slzb_06p10u_connection_mode
+                name: SMLIGHT connection
+              - entity: sensor.slzb_06p10u_core_chip_temp
+                name: SMLIGHT core temperature
+              - entity: sensor.slzb_06p10u_zigbee_chip_temp
+                name: SMLIGHT Zigbee chip temperature

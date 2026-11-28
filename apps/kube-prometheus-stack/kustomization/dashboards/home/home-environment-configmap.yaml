@@ -1,0 +1,969 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboard-home-environment
+  namespace: monitoring
+  labels:
+    grafana_dashboard: "1"
+  annotations:
+    k8s-sidecar-target-directory: /tmp/dashboards/Home
+data:
+  home-environment.json: |
+    {
+      "id": null,
+      "uid": "home-environment",
+      "title": "Home Environment",
+      "tags": [
+        "home-assistant",
+        "environment"
+      ],
+      "schemaVersion": 39,
+      "version": 1,
+      "editable": true,
+      "graphTooltip": 1,
+      "timezone": "browser",
+      "time": {
+        "from": "now-24h",
+        "to": "now"
+      },
+      "refresh": "1m",
+      "panels": [
+        {
+          "id": 1,
+          "title": "HA scrape",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 0,
+            "w": 6,
+            "h": 4
+          },
+          "description": "1 = discovered HA target scraped successfully. 0 = scrape failed. No data = no matching target. Not proof that all sensors are fresh.",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "No data",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "0": {
+                      "text": "DOWN",
+                      "color": "red"
+                    },
+                    "1": {
+                      "text": "UP",
+                      "color": "green"
+                    }
+                  }
+                }
+              ]
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "min(up{namespace=\"home-assistant\",service=\"home-assistant\"})",
+              "legendFormat": "Scrape",
+              "instant": true,
+              "range": false
+            }
+          ],
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          }
+        },
+        {
+          "id": 2,
+          "title": "Exported entities / expected 22",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 6,
+            "y": 0,
+            "w": 6,
+            "h": 4
+          },
+          "description": "Count of unique exported allowlisted entities, only while the scrape is healthy. Expected 22. A retained value can still be stale at the physical device.",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "No data",
+              "color": {
+                "mode": "palette-classic"
+              }
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "(count(count by(entity) ({namespace=\"home-assistant\",service=\"home-assistant\",__name__=~\"homeassistant_(temperature_celsius|humidity_percent|battery_percent|co2_ppm|binary_sensor_state)\"})) or vector(0)) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
+              "legendFormat": "Entities",
+              "instant": true,
+              "range": false
+            }
+          ],
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          }
+        },
+        {
+          "id": 3,
+          "title": "Living room difference now",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 0,
+            "w": 6,
+            "h": 4
+          },
+          "description": "Positive = SONOFF reads warmer. Compare co-located sensors after settling; neither is an accuracy reference. Missing sensors do not become zero.",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "celsius",
+              "noValue": "No data",
+              "color": {
+                "mode": "palette-classic"
+              }
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "(max(homeassistant_temperature_celsius{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.0xb0e8e8fffe996747_temperature\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)) - (max(homeassistant_temperature_celsius{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.5179_2c1d_temperature\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1))",
+              "legendFormat": "SONOFF - Govee",
+              "instant": true,
+              "range": false
+            }
+          ],
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          }
+        },
+        {
+          "id": 4,
+          "title": "Mean difference - last 24h",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 18,
+            "y": 0,
+            "w": 6,
+            "h": 4
+          },
+          "description": "Mean of paired available readings sampled each minute, not difference of separately averaged series. Partial history is used; no backfill. Flat/stale device reports can bias this.",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "celsius",
+              "noValue": "No data",
+              "color": {
+                "mode": "palette-classic"
+              }
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "avg_over_time(((max(homeassistant_temperature_celsius{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.0xb0e8e8fffe996747_temperature\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)) - (max(homeassistant_temperature_celsius{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.5179_2c1d_temperature\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)))[24h:1m]) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
+              "legendFormat": "SONOFF - Govee",
+              "instant": true,
+              "range": false
+            }
+          ],
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          }
+        },
+        {
+          "id": 5,
+          "title": "Room and cabinet temperature",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 4,
+            "w": 12,
+            "h": 8
+          },
+          "description": "Environmental readings only; no chip temperatures. Lines stop when HA reports unavailable or scraping fails.",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "celsius",
+              "noValue": "No data",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "linear",
+                "lineWidth": 2,
+                "fillOpacity": 5,
+                "spanNulls": false,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "max(homeassistant_temperature_celsius{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.5179_2c1d_temperature\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
+              "legendFormat": "Living room - Govee",
+              "instant": false,
+              "range": true
+            },
+            {
+              "refId": "B",
+              "expr": "max(homeassistant_temperature_celsius{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.0xb0e8e8fffe996747_temperature\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
+              "legendFormat": "Living room - SONOFF",
+              "instant": false,
+              "range": true
+            },
+            {
+              "refId": "C",
+              "expr": "max(homeassistant_temperature_celsius{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.0xb0e8e8fffe670291_temperature\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
+              "legendFormat": "Kitchen",
+              "instant": false,
+              "range": true
+            },
+            {
+              "refId": "D",
+              "expr": "max(homeassistant_temperature_celsius{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.bedroom_govee_1_temperature\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
+              "legendFormat": "Bedroom",
+              "instant": false,
+              "range": true
+            },
+            {
+              "refId": "E",
+              "expr": "max(homeassistant_temperature_celsius{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.bedroom_2_govee_2_temperature\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
+              "legendFormat": "Bedroom 2",
+              "instant": false,
+              "range": true
+            },
+            {
+              "refId": "F",
+              "expr": "max(homeassistant_temperature_celsius{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.0xb0e8e8fffe670610_temperature\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
+              "legendFormat": "Cabinet",
+              "instant": false,
+              "range": true
+            }
+          ],
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull",
+                "mean",
+                "max"
+              ],
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          }
+        },
+        {
+          "id": 6,
+          "title": "Room and cabinet humidity",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 4,
+            "w": 12,
+            "h": 8
+          },
+          "description": "Relative humidity. Compare identical placement and conditions before calibration.",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "noValue": "No data",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "linear",
+                "lineWidth": 2,
+                "fillOpacity": 5,
+                "spanNulls": false,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "max(homeassistant_humidity_percent{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.5179_2c1d_humidity\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
+              "legendFormat": "Living room - Govee",
+              "instant": false,
+              "range": true
+            },
+            {
+              "refId": "B",
+              "expr": "max(homeassistant_humidity_percent{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.0xb0e8e8fffe996747_humidity\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
+              "legendFormat": "Living room - SONOFF",
+              "instant": false,
+              "range": true
+            },
+            {
+              "refId": "C",
+              "expr": "max(homeassistant_humidity_percent{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.0xb0e8e8fffe670291_humidity\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
+              "legendFormat": "Kitchen",
+              "instant": false,
+              "range": true
+            },
+            {
+              "refId": "D",
+              "expr": "max(homeassistant_humidity_percent{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.bedroom_govee_1_humidity\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
+              "legendFormat": "Bedroom",
+              "instant": false,
+              "range": true
+            },
+            {
+              "refId": "E",
+              "expr": "max(homeassistant_humidity_percent{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.bedroom_2_govee_2_humidity\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
+              "legendFormat": "Bedroom 2",
+              "instant": false,
+              "range": true
+            },
+            {
+              "refId": "F",
+              "expr": "max(homeassistant_humidity_percent{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.0xb0e8e8fffe670610_humidity\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
+              "legendFormat": "Cabinet",
+              "instant": false,
+              "range": true
+            }
+          ],
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull",
+                "mean",
+                "max"
+              ],
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          }
+        },
+        {
+          "id": 7,
+          "title": "Living room temperature comparison",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 12,
+            "w": 12,
+            "h": 8
+          },
+          "description": "SONOFF and Govee, with no calibration offsets modified.",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "celsius",
+              "noValue": "No data",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "linear",
+                "lineWidth": 2,
+                "fillOpacity": 5,
+                "spanNulls": false,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "max(homeassistant_temperature_celsius{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.5179_2c1d_temperature\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
+              "legendFormat": "Living room - Govee",
+              "instant": false,
+              "range": true
+            },
+            {
+              "refId": "B",
+              "expr": "max(homeassistant_temperature_celsius{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.0xb0e8e8fffe996747_temperature\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
+              "legendFormat": "Living room - SONOFF",
+              "instant": false,
+              "range": true
+            }
+          ],
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull",
+                "mean",
+                "max"
+              ],
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          }
+        },
+        {
+          "id": 8,
+          "title": "Living room temperature difference",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 12,
+            "w": 12,
+            "h": 8
+          },
+          "description": "Difference of simultaneously available exported readings, not synchronized physical measurements; device reporting intervals differ.",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "celsius",
+              "noValue": "No data",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "linear",
+                "lineWidth": 2,
+                "fillOpacity": 5,
+                "spanNulls": false,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "(max(homeassistant_temperature_celsius{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.0xb0e8e8fffe996747_temperature\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)) - (max(homeassistant_temperature_celsius{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.5179_2c1d_temperature\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1))",
+              "legendFormat": "SONOFF - Govee",
+              "instant": false,
+              "range": true
+            }
+          ],
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull",
+                "mean",
+                "max"
+              ],
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          }
+        },
+        {
+          "id": 9,
+          "title": "Apollo CO2",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 20,
+            "w": 12,
+            "h": 8
+          },
+          "description": "Environmental monitoring only. No occupancy/motion entities or thresholds exported by this configuration.",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ppm",
+              "noValue": "No data",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "linear",
+                "lineWidth": 2,
+                "fillOpacity": 5,
+                "spanNulls": false,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "max(homeassistant_co2_ppm{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.bedroom_apollo_msr_2_co2\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
+              "legendFormat": "Living room CO2",
+              "instant": false,
+              "range": true
+            }
+          ],
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull",
+                "mean",
+                "max"
+              ],
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          }
+        },
+        {
+          "id": 10,
+          "title": "Battery levels",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 20,
+            "w": 12,
+            "h": 8
+          },
+          "description": "Slow-changing battery estimates do not prove a device is online.",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "noValue": "No data",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "linear",
+                "lineWidth": 2,
+                "fillOpacity": 5,
+                "spanNulls": false,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "max(homeassistant_battery_percent{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.5179_2c1d_battery\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
+              "legendFormat": "Living room - Govee",
+              "instant": false,
+              "range": true
+            },
+            {
+              "refId": "B",
+              "expr": "max(homeassistant_battery_percent{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.0xb0e8e8fffe996747_battery\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
+              "legendFormat": "Living room - SONOFF",
+              "instant": false,
+              "range": true
+            },
+            {
+              "refId": "C",
+              "expr": "max(homeassistant_battery_percent{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.0xb0e8e8fffe670291_battery\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
+              "legendFormat": "Kitchen",
+              "instant": false,
+              "range": true
+            },
+            {
+              "refId": "D",
+              "expr": "max(homeassistant_battery_percent{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.bedroom_govee_1_battery\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
+              "legendFormat": "Bedroom",
+              "instant": false,
+              "range": true
+            },
+            {
+              "refId": "E",
+              "expr": "max(homeassistant_battery_percent{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.bedroom_2_govee_2_battery\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
+              "legendFormat": "Bedroom 2",
+              "instant": false,
+              "range": true
+            },
+            {
+              "refId": "F",
+              "expr": "max(homeassistant_battery_percent{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.0xb0e8e8fffe670610_battery\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
+              "legendFormat": "Cabinet",
+              "instant": false,
+              "range": true
+            }
+          ],
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull",
+                "mean",
+                "max"
+              ],
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          }
+        },
+        {
+          "id": 11,
+          "title": "Cabinet air temperature",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 28,
+            "w": 12,
+            "h": 8
+          },
+          "description": "Compare with Kubernetes VM CPU usage on the same timeline. Correlation is not proof of causation; no physical Proxmox/NAS hardware temperatures currently available.",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "celsius",
+              "noValue": "No data",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "linear",
+                "lineWidth": 2,
+                "fillOpacity": 5,
+                "spanNulls": false,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "max(homeassistant_temperature_celsius{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.0xb0e8e8fffe670610_temperature\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
+              "legendFormat": "Cabinet",
+              "instant": false,
+              "range": true
+            }
+          ],
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull",
+                "mean",
+                "max"
+              ],
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          }
+        },
+        {
+          "id": 12,
+          "title": "Kubernetes VM CPU busy",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 28,
+            "w": 12,
+            "h": 8
+          },
+          "description": "Observed node-exporter metrics for Talos VMs. Not physical Proxmox CPU utilization or NAS load.",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "noValue": "No data",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "linear",
+                "lineWidth": 2,
+                "fillOpacity": 5,
+                "spanNulls": false,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "100 * (1 - avg by(instance) (rate(node_cpu_seconds_total{job=\"node-exporter\",mode=\"idle\"}[$__rate_interval])))",
+              "legendFormat": "{{instance}}",
+              "instant": false,
+              "range": true
+            }
+          ],
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull",
+                "mean",
+                "max"
+              ],
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          }
+        },
+        {
+          "id": 13,
+          "title": "Kubernetes VM load average - 1m",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 36,
+            "w": 12,
+            "h": 8
+          },
+          "description": "Runnable/uninterruptible workload load per VM, not CPU percentage and not physical-host load.",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "No data",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "linear",
+                "lineWidth": 2,
+                "fillOpacity": 5,
+                "spanNulls": false,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "node_load1{job=\"node-exporter\"}",
+              "legendFormat": "{{instance}}",
+              "instant": false,
+              "range": true
+            }
+          ],
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull",
+                "mean",
+                "max"
+              ],
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          }
+        },
+        {
+          "id": 14,
+          "title": "Connectivity reported by HA",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 36,
+            "w": 12,
+            "h": 8
+          },
+          "description": "1 = connected, 0 = disconnected according to HA; missing = no metric. SMLIGHT Ethernet is not a dedicated BLE packet freshness check.",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "No data",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "linear",
+                "lineWidth": 2,
+                "fillOpacity": 5,
+                "spanNulls": false,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "max(homeassistant_binary_sensor_state{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"binary_sensor.zigbee2mqtt_bridge_connection_state\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
+              "legendFormat": "Zigbee2MQTT",
+              "instant": false,
+              "range": true
+            },
+            {
+              "refId": "B",
+              "expr": "max(homeassistant_binary_sensor_state{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"binary_sensor.slzb_06p10u_ethernet\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
+              "legendFormat": "SMLIGHT Ethernet",
+              "instant": false,
+              "range": true
+            },
+            {
+              "refId": "C",
+              "expr": "max(homeassistant_binary_sensor_state{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"binary_sensor.bedroom_apollo_msr_2_online\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
+              "legendFormat": "Apollo",
+              "instant": false,
+              "range": true
+            }
+          ],
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull",
+                "mean",
+                "max"
+              ],
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          }
+        },
+        {
+          "id": 15,
+          "title": "Collection and privacy",
+          "type": "text",
+          "gridPos": {
+            "x": 0,
+            "y": 44,
+            "w": 24,
+            "h": 5
+          },
+          "options": {
+            "mode": "markdown",
+            "content": "Metrics begin when scraping is enabled; existing HA recorder history is not imported. Prometheus retention is configured for **60 days / 32 GiB**, whichever limit is reached first. HA retains its separate recorder/statistics history.\n\nOnly six climate sensors, Apollo CO2 and three connectivity entities are exported. Motion/presence are excluded; temperature and CO2 can still reveal household patterns. This private dashboard does not change Grafana access permissions.\n\n**Missing data is not zero.** Scrape health verifies the exporter, not when a physical sensor last transmitted. Inspect HA history for suspected stale readings. No device calibration, alerts or automation changes are made."
+          }
+        }
+      ],
+      "templating": {
+        "list": []
+      },
+      "annotations": {
+        "list": []
+      },
+      "links": []
+    }

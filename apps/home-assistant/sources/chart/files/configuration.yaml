@@ -30,10 +30,41 @@ logger:
   default: warning
 prometheus:
   requires_auth: true
+  namespace: homeassistant
+  # Stable metric names; the allowlist below excludes presence/motion and controls.
+  component_config_glob:
+    sensor.*_temperature:
+      override_metric: temperature_celsius
+    sensor.*_humidity:
+      override_metric: humidity_percent
+    sensor.*_battery:
+      override_metric: battery_percent
+    sensor.*_co2:
+      override_metric: co2_ppm
   filter:
-    include_domains:
-      - sensor
-      - binary_sensor
+    include_entities:
+      - sensor.5179_2c1d_temperature
+      - sensor.5179_2c1d_humidity
+      - sensor.5179_2c1d_battery
+      - sensor.bedroom_govee_1_temperature
+      - sensor.bedroom_govee_1_humidity
+      - sensor.bedroom_govee_1_battery
+      - sensor.bedroom_2_govee_2_temperature
+      - sensor.bedroom_2_govee_2_humidity
+      - sensor.bedroom_2_govee_2_battery
+      - sensor.0xb0e8e8fffe670291_temperature
+      - sensor.0xb0e8e8fffe670291_humidity
+      - sensor.0xb0e8e8fffe670291_battery
+      - sensor.0xb0e8e8fffe670610_temperature
+      - sensor.0xb0e8e8fffe670610_humidity
+      - sensor.0xb0e8e8fffe670610_battery
+      - sensor.0xb0e8e8fffe996747_temperature
+      - sensor.0xb0e8e8fffe996747_humidity
+      - sensor.0xb0e8e8fffe996747_battery
+      - sensor.bedroom_apollo_msr_2_co2
+      - binary_sensor.bedroom_apollo_msr_2_online
+      - binary_sensor.zigbee2mqtt_bridge_connection_state
+      - binary_sensor.slzb_06p10u_ethernet
 lovelace:
   mode: storage
   dashboards:

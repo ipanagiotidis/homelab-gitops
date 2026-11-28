@@ -24,9 +24,9 @@ hardware:
   coordinatorAddress: "192.168.88.73"
   coordinatorPort: 6638
 
-# Requires a separate HA long-lived token created after onboarding.
+# Before sync: create HOME_ASSISTANT_PROMETHEUS_TOKEN in Infisical.
 metrics:
-  serviceMonitorEnabled: false
+  serviceMonitorEnabled: true
 
 controllers:
   home-assistant:
