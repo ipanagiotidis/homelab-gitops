@@ -228,6 +228,9 @@ kubeStateMetrics:
 nodeExporter:
   enabled: true
 grafana:
+  # SQLite on one persistent volume must not have overlapping Grafana writers.
+  deploymentStrategy:
+    type: Recreate
   testFramework:
     enabled: false
   assertNoLeakedSecrets: false
