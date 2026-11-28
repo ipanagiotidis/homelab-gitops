@@ -91,7 +91,7 @@ data:
         },
         {
           "id": 2,
-          "title": "Exported entities / expected 22",
+          "title": "Exported entities / expected 23",
           "type": "stat",
           "datasource": {
             "type": "prometheus",
@@ -241,7 +241,7 @@ data:
             "w": 12,
             "h": 8
           },
-          "description": "Environmental readings only; no chip temperatures. Lines stop when HA reports unavailable or scraping fails.",
+          "description": "Environmental readings only; no chip temperatures. Lines stop when HA reports unavailable or scraping fails. Apollo DPS310 is offset-adjusted but calibration is pending; ESP chip temperature is not room temperature. No calibration settings are changed.",
           "fieldConfig": {
             "defaults": {
               "unit": "celsius",
@@ -300,6 +300,13 @@ data:
               "refId": "F",
               "expr": "max(homeassistant_temperature_celsius{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.0xb0e8e8fffe670610_temperature\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
               "legendFormat": "Cabinet",
+              "instant": false,
+              "range": true
+            },
+            {
+              "refId": "G",
+              "expr": "max(homeassistant_temperature_celsius{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.bedroom_apollo_msr_2_dps310_temperature\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
+              "legendFormat": "Living room - Apollo DPS310 (calibration pending)",
               "instant": false,
               "range": true
             }
@@ -429,7 +436,7 @@ data:
             "w": 12,
             "h": 8
           },
-          "description": "SONOFF and Govee, with no calibration offsets modified.",
+          "description": "SONOFF and Govee, with no calibration offsets modified. Apollo DPS310 is offset-adjusted but calibration is pending; ESP chip temperature is not room temperature. No calibration settings are changed.",
           "fieldConfig": {
             "defaults": {
               "unit": "celsius",
@@ -460,6 +467,13 @@ data:
               "refId": "B",
               "expr": "max(homeassistant_temperature_celsius{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.0xb0e8e8fffe996747_temperature\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
               "legendFormat": "Living room - SONOFF",
+              "instant": false,
+              "range": true
+            },
+            {
+              "refId": "C",
+              "expr": "max(homeassistant_temperature_celsius{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.bedroom_apollo_msr_2_dps310_temperature\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
+              "legendFormat": "Living room - Apollo DPS310 (calibration pending)",
               "instant": false,
               "range": true
             }
@@ -955,7 +969,7 @@ data:
           },
           "options": {
             "mode": "markdown",
-            "content": "Metrics begin when scraping is enabled; existing HA recorder history is not imported. Prometheus retention is configured for **60 days / 32 GiB**, whichever limit is reached first. HA retains its separate recorder/statistics history.\n\nOnly six climate sensors, Apollo CO2 and three connectivity entities are exported. Motion/presence are excluded; temperature and CO2 can still reveal household patterns. This private dashboard does not change Grafana access permissions.\n\n**Missing data is not zero.** Scrape health verifies the exporter, not when a physical sensor last transmitted. Inspect HA history for suspected stale readings. No device calibration, alerts or automation changes are made."
+            "content": "Metrics begin when scraping is enabled; existing HA recorder history is not imported. Prometheus retention is configured for **60 days / 32 GiB**, whichever limit is reached first. HA retains its separate recorder/statistics history.\n\nOnly six climate sensors, Apollo DPS310 temperature and CO2, and three connectivity entities are exported. Motion/presence are excluded; temperature and CO2 can still reveal household patterns. This private dashboard does not change Grafana access permissions.\n\n**Missing data is not zero.** Scrape health verifies the exporter, not when a physical sensor last transmitted. Inspect HA history for suspected stale readings. No device calibration, alerts or automation changes are made."
           }
         }
       ],

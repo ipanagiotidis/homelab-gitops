@@ -29,6 +29,14 @@ Pinning prevents unexpected changes, not undiscovered vulnerabilities. Source
 inspection and manifest checks are not a full security audit or an end-to-end
 HA/OIDC test. The component runs inside HA with HA's privileges.
 
+November 28 HA upgrade preparation: the official 2026.11.3 linux/amd64 image
+was downloaded for offline inspection, not executed. It includes aiofiles
+25.1.0, Jinja2 3.1.6, joserfc 1.8.0, cryptography 50.0.2 and psycopg2 2.9.13.
+The v1.3.0 release explicitly supports HA 2026.11's provider hook. Archive,
+installer checksum and authentication configuration are unchanged; local and
+OIDC login must still be tested after rollout. Keep this integration Git-managed,
+not managed or auto-updated through HA's new Marketplace.
+
 Before updating: review upstream advisories, release changes and HA compatibility;
 verify the new artifact hash/license; update the archive, installer checksum and
 regression test together; confirm dependencies in the new official HA image;
