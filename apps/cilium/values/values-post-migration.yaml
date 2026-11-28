@@ -34,6 +34,28 @@ cgroup:
 
 hubble:
   enabled: true
+  export:
+    static:
+      enabled: true
+      # Reuse kubelet log rotation and Alloy's existing pod-log collection.
+      filePath: stdout
+      # Actual packet drops and L7 denials, not duplicate policy-verdict events.
+      allowList:
+        - '{"verdict":["DROPPED"],"event_type":[{"type":1},{"type":129}]}'
+      # No payload, HTTP metadata, DNS query names or arbitrary pod labels.
+      fieldMask:
+        - time
+        - node_name
+        - source.namespace
+        - source.pod_name
+        - destination.namespace
+        - destination.pod_name
+        - IP
+        - l4
+        - verdict
+        - drop_reason_desc
+        - traffic_direction
+        - event_type
   metrics:
     enabled:
       # Namespace-only context avoids per-IP/per-pod metric cardinality.

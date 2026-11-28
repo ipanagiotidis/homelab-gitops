@@ -102,6 +102,17 @@ alloy:
           }
         }
 
+        // Tag only field-masked Hubble exports; preserve normal agent logs.
+        stage.match {
+          selector = `{namespace="kube-system",container="cilium-agent"} |~ "^[{][[:space:]]*\"flow\"[[:space:]]*:"`
+
+          stage.static_labels {
+            values = {
+              log_kind = "hubble_drop",
+            }
+          }
+        }
+
         forward_to = [loki.write.default.receiver]
       }
 

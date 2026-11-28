@@ -32,6 +32,7 @@ spec:
           rules:
             dns:
               - matchName: authentik.yiannis.io
+              - matchName: brands.home-assistant.io
               - matchName: home-assistant-database-rw.home-assistant.svc.cluster.local
               - matchName: home-assistant-mqtt.home-assistant.svc.cluster.local
     - toEndpoints:
@@ -49,6 +50,12 @@ spec:
       toPorts:
         - ports:
             - {port: "8883", protocol: TCP}
+    # Integration icons only; other optional online integrations remain blocked.
+    - toFQDNs:
+        - matchName: brands.home-assistant.io
+      toPorts:
+        - ports:
+            - {port: "443", protocol: TCP}
     # SMLIGHT HTTP API, live events and BLE proxy; Zigbee2MQTT uses TCP6638 separately.
     - toCIDR:
         - 192.168.88.73/32

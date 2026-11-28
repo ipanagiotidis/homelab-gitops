@@ -50,6 +50,8 @@ spec:
         - matchPattern: "*"
   - toFQDNs:
     - matchName: api.crowdsec.net
+    # LAPI downloads subscribed blocklists separately from the community API.
+    - matchName: blocklists.api.crowdsec.net
     - matchName: hub-data.crowdsec.net
     - matchName: version.crowdsec.net
     - matchName: www.cloudflare.com

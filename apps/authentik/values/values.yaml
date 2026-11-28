@@ -9,6 +9,12 @@ global:
     # Traefik connects from the pod CIDR; CNPs restrict allowed callers.
     - name: AUTHENTIK_LISTEN__TRUSTED_PROXY_CIDRS
       value: "127.0.0.1/32,::1/128,10.245.0.0/16"
+    # Keep the embedded outpost; do not discover/manage Kubernetes outposts.
+    # After syncing, remove the unused Local Kubernetes Cluster connection in the UI.
+    - name: AUTHENTIK_OUTPOSTS__DISCOVER
+      value: "false"
+    - name: AUTHENTIK_DISABLE_UPDATE_CHECK
+      value: "true"
 
 authentik:
   secret_key: "PleaseGenerateA50CharKey"

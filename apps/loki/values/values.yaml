@@ -16,6 +16,11 @@ loki:
   limits_config:
     # 30 days for newly ingested logs; no size-based eviction on filesystem storage.
     retention_period: 720h
+    # Network metadata has a shorter retention than ordinary application logs.
+    retention_stream:
+      - selector: '{log_kind="hubble_drop"}'
+        priority: 1
+        period: 168h
   rulerConfig:
     storage:
       type: local
