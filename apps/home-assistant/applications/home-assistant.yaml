@@ -1,4 +1,4 @@
-# Manual rollout after credentials/provider setup and database readiness.
+# Initial setup complete; database rollout remains separately managed.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -20,8 +20,12 @@ spec:
     - repoURL: https://github.com/ipanagiotidis/homelab-gitops.git
       targetRevision: master
       path: apps/home-assistant/kustomization
-  # Manual activation: create secrets/provider and sync the database first.
+  # Reconcile configuration automatically; resource deletion needs manual review.
   syncPolicy:
+    automated:
+      prune: false
+      selfHeal: true
+      allowEmpty: false
     syncOptions:
       - Validate=true
       - CreateNamespace=true
