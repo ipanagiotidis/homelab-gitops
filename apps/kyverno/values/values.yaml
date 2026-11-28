@@ -80,6 +80,13 @@ cleanupController:
     interval: 1m
 
 reportsController:
+  # Avoid reclaim/IO thrashing and leader-lease loss at the chart's 128Mi limit.
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 512Mi
   image:
     registry: reg.yiannis.io
     repository: proxy-kyverno/kyverno/reports-controller

@@ -11,6 +11,9 @@ spec:
       rules:
         # Falco creates some rule counters only after the first event. Include
         # newly appearing nonzero series, not just increases between scrapes.
+        # Check retained history before the event window, not one offset sample:
+        # a short scrape gap must not turn an old counter into a new event.
+        # Outages beyond this 24h lookback cannot be distinguished from new series.
         # Metrics identify the detector/rule, not the affected app namespace.
         - alert: FalcoHighSeverityEvent
           expr: |
@@ -18,7 +21,7 @@ spec:
               (increase(falcosecurity_falco_rules_matches_total{namespace="falco",job="falco-metrics",priority=~"0|1|2|3"}[10m]) > 0)
               or
               (falcosecurity_falco_rules_matches_total{namespace="falco",job="falco-metrics",priority=~"0|1|2|3"}
-               unless falcosecurity_falco_rules_matches_total{namespace="falco",job="falco-metrics",priority=~"0|1|2|3"} offset 10m)
+               unless present_over_time(falcosecurity_falco_rules_matches_total{namespace="falco",job="falco-metrics",priority=~"0|1|2|3"}[24h] offset 10m))
             ) > 0
           labels:
             severity: critical
@@ -33,7 +36,7 @@ spec:
               (increase(falcosecurity_falco_rules_matches_total{namespace="falco",job="falco-metrics",priority="4"}[10m]) > 0)
               or
               (falcosecurity_falco_rules_matches_total{namespace="falco",job="falco-metrics",priority="4"}
-               unless falcosecurity_falco_rules_matches_total{namespace="falco",job="falco-metrics",priority="4"} offset 10m)
+               unless present_over_time(falcosecurity_falco_rules_matches_total{namespace="falco",job="falco-metrics",priority="4"}[24h] offset 10m))
             ) > 0
           for: 1m
           labels:
