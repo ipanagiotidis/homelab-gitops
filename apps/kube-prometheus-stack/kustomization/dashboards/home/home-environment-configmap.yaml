@@ -137,7 +137,7 @@ data:
         },
         {
           "id": 3,
-          "title": "Living room difference now",
+          "title": "Main bedroom temperature",
           "type": "stat",
           "datasource": {
             "type": "prometheus",
@@ -149,7 +149,7 @@ data:
             "w": 6,
             "h": 4
           },
-          "description": "Positive = SONOFF reads warmer. Compare co-located sensors after settling; neither is an accuracy reference. Missing sensors do not become zero.",
+          "description": "SONOFF moved from living room to main bedroom on November 29, 2026. Earlier samples retain their original location; history and entity IDs are unchanged.",
           "fieldConfig": {
             "defaults": {
               "unit": "celsius",
@@ -163,8 +163,8 @@ data:
           "targets": [
             {
               "refId": "A",
-              "expr": "(max(homeassistant_temperature_celsius{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.0xb0e8e8fffe996747_temperature\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)) - (max(homeassistant_temperature_celsius{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.5179_2c1d_temperature\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1))",
-              "legendFormat": "SONOFF - Govee",
+              "expr": "max(homeassistant_temperature_celsius{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.0xb0e8e8fffe996747_temperature\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
+              "legendFormat": "Main bedroom - SONOFF",
               "instant": true,
               "range": false
             }
@@ -183,7 +183,7 @@ data:
         },
         {
           "id": 4,
-          "title": "Mean difference - last 24h",
+          "title": "Main bedroom humidity",
           "type": "stat",
           "datasource": {
             "type": "prometheus",
@@ -195,10 +195,10 @@ data:
             "w": 6,
             "h": 4
           },
-          "description": "Mean of paired available readings sampled each minute, not difference of separately averaged series. Partial history is used; no backfill. Flat/stale device reports can bias this.",
+          "description": "SONOFF moved from living room to main bedroom on November 29, 2026. Earlier samples retain their original location; history and entity IDs are unchanged.",
           "fieldConfig": {
             "defaults": {
-              "unit": "celsius",
+              "unit": "percent",
               "noValue": "No data",
               "color": {
                 "mode": "palette-classic"
@@ -209,8 +209,8 @@ data:
           "targets": [
             {
               "refId": "A",
-              "expr": "avg_over_time(((max(homeassistant_temperature_celsius{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.0xb0e8e8fffe996747_temperature\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)) - (max(homeassistant_temperature_celsius{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.5179_2c1d_temperature\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)))[24h:1m]) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
-              "legendFormat": "SONOFF - Govee",
+              "expr": "max(homeassistant_humidity_percent{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.0xb0e8e8fffe996747_humidity\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
+              "legendFormat": "Main bedroom - SONOFF",
               "instant": true,
               "range": false
             }
@@ -241,7 +241,7 @@ data:
             "w": 12,
             "h": 8
           },
-          "description": "Environmental readings only; no chip temperatures. Lines stop when HA reports unavailable or scraping fails. Apollo DPS310 is offset-adjusted but calibration is pending; ESP chip temperature is not room temperature. No calibration settings are changed.",
+          "description": "Environmental readings only; no chip temperatures. Lines stop when HA reports unavailable or scraping fails. Apollo DPS310 is offset-adjusted but calibration is pending; ESP chip temperature is not room temperature. No calibration settings are changed. SONOFF moved from living room to main bedroom on November 29, 2026. Earlier samples retain their original location; history and entity IDs are unchanged.",
           "fieldConfig": {
             "defaults": {
               "unit": "celsius",
@@ -271,7 +271,7 @@ data:
             {
               "refId": "B",
               "expr": "max(homeassistant_temperature_celsius{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.0xb0e8e8fffe996747_temperature\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
-              "legendFormat": "Living room - SONOFF",
+              "legendFormat": "Main bedroom - SONOFF",
               "instant": false,
               "range": true
             },
@@ -342,7 +342,7 @@ data:
             "w": 12,
             "h": 8
           },
-          "description": "Relative humidity. Compare identical placement and conditions before calibration.",
+          "description": "Relative humidity. Compare identical placement and conditions before calibration. SONOFF moved from living room to main bedroom on November 29, 2026. Earlier samples retain their original location; history and entity IDs are unchanged.",
           "fieldConfig": {
             "defaults": {
               "unit": "percent",
@@ -372,7 +372,7 @@ data:
             {
               "refId": "B",
               "expr": "max(homeassistant_humidity_percent{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.0xb0e8e8fffe996747_humidity\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
-              "legendFormat": "Living room - SONOFF",
+              "legendFormat": "Main bedroom - SONOFF",
               "instant": false,
               "range": true
             },
@@ -436,7 +436,7 @@ data:
             "w": 12,
             "h": 8
           },
-          "description": "SONOFF and Govee, with no calibration offsets modified. Apollo DPS310 is offset-adjusted but calibration is pending; ESP chip temperature is not room temperature. No calibration settings are changed.",
+          "description": "Living-room Govee and Apollo DPS310. Apollo offset adjusted on November 29, 2026; longer stability validation remains pending. The relocated SONOFF is excluded. Historical readings include the previous Apollo offset.",
           "fieldConfig": {
             "defaults": {
               "unit": "celsius",
@@ -460,13 +460,6 @@ data:
               "refId": "A",
               "expr": "max(homeassistant_temperature_celsius{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.5179_2c1d_temperature\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
               "legendFormat": "Living room - Govee",
-              "instant": false,
-              "range": true
-            },
-            {
-              "refId": "B",
-              "expr": "max(homeassistant_temperature_celsius{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.0xb0e8e8fffe996747_temperature\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
-              "legendFormat": "Living room - SONOFF",
               "instant": false,
               "range": true
             },
@@ -497,7 +490,7 @@ data:
         },
         {
           "id": 8,
-          "title": "Living room temperature difference",
+          "title": "Main bedroom humidity",
           "type": "timeseries",
           "datasource": {
             "type": "prometheus",
@@ -509,10 +502,10 @@ data:
             "w": 12,
             "h": 8
           },
-          "description": "Difference of simultaneously available exported readings, not synchronized physical measurements; device reporting intervals differ.",
+          "description": "SONOFF moved from living room to main bedroom on November 29, 2026. Earlier samples retain their original location; history and entity IDs are unchanged.",
           "fieldConfig": {
             "defaults": {
-              "unit": "celsius",
+              "unit": "percent",
               "noValue": "No data",
               "color": {
                 "mode": "palette-classic"
@@ -531,8 +524,8 @@ data:
           "targets": [
             {
               "refId": "A",
-              "expr": "(max(homeassistant_temperature_celsius{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.0xb0e8e8fffe996747_temperature\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)) - (max(homeassistant_temperature_celsius{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.5179_2c1d_temperature\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1))",
-              "legendFormat": "SONOFF - Govee",
+              "expr": "max(homeassistant_humidity_percent{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.0xb0e8e8fffe996747_humidity\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
+              "legendFormat": "Main bedroom - SONOFF",
               "instant": false,
               "range": true
             }
@@ -657,7 +650,7 @@ data:
             {
               "refId": "B",
               "expr": "max(homeassistant_battery_percent{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.0xb0e8e8fffe996747_battery\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
-              "legendFormat": "Living room - SONOFF",
+              "legendFormat": "Main bedroom - SONOFF",
               "instant": false,
               "range": true
             },
@@ -969,7 +962,7 @@ data:
           },
           "options": {
             "mode": "markdown",
-            "content": "Metrics begin when scraping is enabled; existing HA recorder history is not imported. Prometheus retention is configured for **60 days / 32 GiB**, whichever limit is reached first. HA retains its separate recorder/statistics history.\n\nOnly six climate sensors, Apollo DPS310 temperature and CO2, and three connectivity entities are exported. Motion/presence are excluded; temperature and CO2 can still reveal household patterns. This private dashboard does not change Grafana access permissions.\n\n**Missing data is not zero.** Scrape health verifies the exporter, not when a physical sensor last transmitted. Inspect HA history for suspected stale readings. No device calibration, alerts or automation changes are made."
+            "content": "Metrics begin when scraping is enabled; existing HA recorder history is not imported. Prometheus retention is configured for **60 days / 32 GiB**, whichever limit is reached first. HA retains its separate recorder/statistics history.\n\nOnly six climate sensors, Apollo DPS310 temperature and CO2, and three connectivity entities are exported. Motion/presence are excluded; temperature and CO2 can still reveal household patterns. This private dashboard does not change Grafana access permissions.\n\n**Missing data is not zero.** Scrape health verifies the exporter, not when a physical sensor last transmitted. Inspect HA history for suspected stale readings. No device calibration, alerts or automation changes are made.\n\nSONOFF moved from living room to main bedroom on November 29, 2026. Earlier samples retain their original location; history and entity IDs are unchanged. Do not use the relocated sensor for Apollo calibration."
           }
         }
       ],

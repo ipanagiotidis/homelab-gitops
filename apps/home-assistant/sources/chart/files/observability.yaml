@@ -61,6 +61,8 @@ views:
                 name: Living room
               - entity: sensor.0xb0e8e8fffe670291_temperature
                 name: Kitchen
+              - entity: sensor.0xb0e8e8fffe996747_temperature
+                name: Main bedroom SONOFF
               - entity: sensor.bedroom_govee_1_temperature
                 name: Bedroom
               - entity: sensor.bedroom_2_govee_2_temperature
@@ -107,41 +109,36 @@ views:
       - type: grid
         cards:
           - type: heading
-            heading: Living room comparison
+            heading: Main bedroom - SONOFF
             icon: mdi:compare-horizontal
           - type: tile
             entity: sensor.0xb0e8e8fffe996747_temperature
-            name: Living room SONOFF temperature
+            name: Main bedroom SONOFF temperature
             tap_action:
               action: more-info
           - type: tile
             entity: sensor.0xb0e8e8fffe996747_humidity
-            name: Living room SONOFF humidity
+            name: Main bedroom SONOFF humidity
             tap_action:
               action: more-info
           - type: history-graph
-            title: Living room temperature comparison - 24 hours
+            title: Main bedroom temperature - 24 hours
             hours_to_show: 24
             entities:
-              - entity: sensor.5179_2c1d_temperature
-                name: Govee
               - entity: sensor.0xb0e8e8fffe996747_temperature
                 name: SONOFF
           - type: history-graph
-            title: Living room humidity comparison - 24 hours
+            title: Main bedroom humidity - 24 hours
             hours_to_show: 24
             entities:
-              - entity: sensor.5179_2c1d_humidity
-                name: Govee
               - entity: sensor.0xb0e8e8fffe996747_humidity
                 name: SONOFF
           - type: markdown
             content: >-
-              Compare sensors side by side, away from sunlight, drafts and heat
-              sources, after their readings settle. Different reporting intervals
-              can cause short-lived differences. Agreement does not establish
-              accuracy; use a trusted reference before applying calibration.
-              This dashboard does not change calibration offsets.
+              SONOFF moved from the living room to the main bedroom on November
+              29, 2026. Earlier history belongs to its previous location; entity
+              IDs and recorded data are preserved. It is no longer a co-located
+              reference for Apollo calibration.
       - type: grid
         cards:
           - type: heading
@@ -195,7 +192,7 @@ views:
               - entity: sensor.5179_2c1d_temperature
                 name: Living room Govee
               - entity: sensor.0xb0e8e8fffe996747_temperature
-                name: Living room SONOFF
+                name: Main bedroom SONOFF
               - entity: sensor.0xb0e8e8fffe670291_temperature
                 name: Kitchen
               - entity: sensor.bedroom_govee_1_temperature
@@ -212,7 +209,7 @@ views:
               - entity: sensor.5179_2c1d_humidity
                 name: Living room Govee
               - entity: sensor.0xb0e8e8fffe996747_humidity
-                name: Living room SONOFF
+                name: Main bedroom SONOFF
               - entity: sensor.0xb0e8e8fffe670291_humidity
                 name: Kitchen
               - entity: sensor.bedroom_govee_1_humidity
@@ -275,7 +272,7 @@ views:
               - entity: sensor.5179_2c1d_battery
                 name: Living room Govee
               - entity: sensor.0xb0e8e8fffe996747_battery
-                name: Living room SONOFF
+                name: Main bedroom SONOFF
               - entity: sensor.0xb0e8e8fffe670291_battery
                 name: Kitchen
               - entity: sensor.bedroom_govee_1_battery
