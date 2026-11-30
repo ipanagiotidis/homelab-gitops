@@ -241,7 +241,7 @@ data:
             "w": 12,
             "h": 8
           },
-          "description": "Environmental readings only; no chip temperatures. Lines stop when HA reports unavailable or scraping fails. Apollo DPS310 is offset-adjusted but calibration is pending; ESP chip temperature is not room temperature. No calibration settings are changed. SONOFF moved from living room to main bedroom on November 29, 2026. Earlier samples retain their original location; history and entity IDs are unchanged.",
+          "description": "Environmental readings only; no chip temperatures. Lines stop when HA reports unavailable or scraping fails. Apollo DPS310 is offset-adjusted but calibration is pending; ESP chip temperature is not room temperature. No calibration settings are changed. SONOFF moved from living room to main bedroom on November 29, 2026. Earlier samples retain their original location; history and entity IDs are unchanged. Room mapping corrected November 30, 2026: Govee 1 is in Bedroom 2; Govee 2 moved from the main bedroom to the entrance. Entity IDs retain old room names. Earlier Govee 2 history belongs to its previous room, not the entrance.",
           "fieldConfig": {
             "defaults": {
               "unit": "celsius",
@@ -285,14 +285,14 @@ data:
             {
               "refId": "D",
               "expr": "max(homeassistant_temperature_celsius{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.bedroom_govee_1_temperature\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
-              "legendFormat": "Bedroom",
+              "legendFormat": "Bedroom 2 - Govee 1",
               "instant": false,
               "range": true
             },
             {
               "refId": "E",
               "expr": "max(homeassistant_temperature_celsius{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.bedroom_2_govee_2_temperature\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
-              "legendFormat": "Bedroom 2",
+              "legendFormat": "Entrance - Govee 2",
               "instant": false,
               "range": true
             },
@@ -342,7 +342,7 @@ data:
             "w": 12,
             "h": 8
           },
-          "description": "Relative humidity. Compare identical placement and conditions before calibration. SONOFF moved from living room to main bedroom on November 29, 2026. Earlier samples retain their original location; history and entity IDs are unchanged.",
+          "description": "Relative humidity. Compare identical placement and conditions before calibration. SONOFF moved from living room to main bedroom on November 29, 2026. Earlier samples retain their original location; history and entity IDs are unchanged. Room mapping corrected November 30, 2026: Govee 1 is in Bedroom 2; Govee 2 moved from the main bedroom to the entrance. Entity IDs retain old room names. Earlier Govee 2 history belongs to its previous room, not the entrance.",
           "fieldConfig": {
             "defaults": {
               "unit": "percent",
@@ -386,14 +386,14 @@ data:
             {
               "refId": "D",
               "expr": "max(homeassistant_humidity_percent{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.bedroom_govee_1_humidity\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
-              "legendFormat": "Bedroom",
+              "legendFormat": "Bedroom 2 - Govee 1",
               "instant": false,
               "range": true
             },
             {
               "refId": "E",
               "expr": "max(homeassistant_humidity_percent{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.bedroom_2_govee_2_humidity\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
-              "legendFormat": "Bedroom 2",
+              "legendFormat": "Entrance - Govee 2",
               "instant": false,
               "range": true
             },
@@ -664,14 +664,14 @@ data:
             {
               "refId": "D",
               "expr": "max(homeassistant_battery_percent{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.bedroom_govee_1_battery\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
-              "legendFormat": "Bedroom",
+              "legendFormat": "Bedroom 2 - Govee 1",
               "instant": false,
               "range": true
             },
             {
               "refId": "E",
               "expr": "max(homeassistant_battery_percent{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.bedroom_2_govee_2_battery\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
-              "legendFormat": "Bedroom 2",
+              "legendFormat": "Entrance - Govee 2",
               "instant": false,
               "range": true
             },
@@ -962,7 +962,7 @@ data:
           },
           "options": {
             "mode": "markdown",
-            "content": "Metrics begin when scraping is enabled; existing HA recorder history is not imported. Prometheus retention is configured for **60 days / 32 GiB**, whichever limit is reached first. HA retains its separate recorder/statistics history.\n\nOnly six climate sensors, Apollo DPS310 temperature and CO2, and three connectivity entities are exported. Motion/presence are excluded; temperature and CO2 can still reveal household patterns. This private dashboard does not change Grafana access permissions.\n\n**Missing data is not zero.** Scrape health verifies the exporter, not when a physical sensor last transmitted. Inspect HA history for suspected stale readings. No device calibration, alerts or automation changes are made.\n\nSONOFF moved from living room to main bedroom on November 29, 2026. Earlier samples retain their original location; history and entity IDs are unchanged. Do not use the relocated sensor for Apollo calibration."
+            "content": "Metrics begin when scraping is enabled; existing HA recorder history is not imported. Prometheus retention is configured for **60 days / 32 GiB**, whichever limit is reached first. HA retains its separate recorder/statistics history.\n\nOnly six climate sensors, Apollo DPS310 temperature and CO2, and three connectivity entities are exported. Motion/presence are excluded; temperature and CO2 can still reveal household patterns. This private dashboard does not change Grafana access permissions.\n\n**Missing data is not zero.** Scrape health verifies the exporter, not when a physical sensor last transmitted. Inspect HA history for suspected stale readings. No device calibration, alerts or automation changes are made.\n\nSONOFF moved from living room to main bedroom on November 29, 2026. Earlier samples retain their original location; history and entity IDs are unchanged. Do not use the relocated sensor for Apollo calibration.\n\nRoom mapping corrected November 30, 2026: Govee 1 is in Bedroom 2; Govee 2 moved from the main bedroom to the entrance. Entity IDs retain old room names. Earlier Govee 2 history belongs to its previous room, not the entrance."
           }
         }
       ],

@@ -1,4 +1,4 @@
-# Entity IDs verified against the enabled HA registry on 2026-11-28.
+# Govee areas and entity IDs verified against the HA registry on 2026-11-30.
 # Display names do not rename entities. Update references here if IDs change in HA.
 title: Home Observability
 views:
@@ -35,22 +35,22 @@ views:
               action: more-info
           - type: tile
             entity: sensor.bedroom_govee_1_temperature
-            name: Bedroom temperature
+            name: Bedroom 2 Govee 1 temperature
             tap_action:
               action: more-info
           - type: tile
             entity: sensor.bedroom_govee_1_humidity
-            name: Bedroom humidity
+            name: Bedroom 2 Govee 1 humidity
             tap_action:
               action: more-info
           - type: tile
             entity: sensor.bedroom_2_govee_2_temperature
-            name: Bedroom 2 temperature
+            name: Entrance Govee 2 temperature
             tap_action:
               action: more-info
           - type: tile
             entity: sensor.bedroom_2_govee_2_humidity
-            name: Bedroom 2 humidity
+            name: Entrance Govee 2 humidity
             tap_action:
               action: more-info
           - type: history-graph
@@ -64,9 +64,9 @@ views:
               - entity: sensor.0xb0e8e8fffe996747_temperature
                 name: Main bedroom SONOFF
               - entity: sensor.bedroom_govee_1_temperature
-                name: Bedroom
+                name: Bedroom 2 Govee 1
               - entity: sensor.bedroom_2_govee_2_temperature
-                name: Bedroom 2
+                name: Entrance Govee 2
       - type: grid
         cards:
           - type: heading
@@ -196,9 +196,9 @@ views:
               - entity: sensor.0xb0e8e8fffe670291_temperature
                 name: Kitchen
               - entity: sensor.bedroom_govee_1_temperature
-                name: Bedroom
+                name: Bedroom 2 Govee 1
               - entity: sensor.bedroom_2_govee_2_temperature
-                name: Bedroom 2
+                name: Entrance Govee 2
           - type: statistics-graph
             title: Room humidity - 7 days
             chart_type: line
@@ -213,9 +213,9 @@ views:
               - entity: sensor.0xb0e8e8fffe670291_humidity
                 name: Kitchen
               - entity: sensor.bedroom_govee_1_humidity
-                name: Bedroom
+                name: Bedroom 2 Govee 1
               - entity: sensor.bedroom_2_govee_2_humidity
-                name: Bedroom 2
+                name: Entrance Govee 2
       - type: grid
         cards:
           - type: heading
@@ -254,6 +254,9 @@ views:
               collected since onboarding; the newest hour may not appear yet.
               Detailed history is configured for 30 days, with eligible hourly
               statistics retained longer. No alert thresholds are configured here.
+              Govee 1 is in Bedroom 2; Govee 2 moved from the main bedroom to the
+              entrance on November 30, 2026. Old entity IDs are retained; earlier
+              Govee 2 readings belong to its previous room.
   - title: Device health
     path: devices
     icon: mdi:heart-pulse
@@ -276,9 +279,9 @@ views:
               - entity: sensor.0xb0e8e8fffe670291_battery
                 name: Kitchen
               - entity: sensor.bedroom_govee_1_battery
-                name: Bedroom
+                name: Bedroom 2 Govee 1
               - entity: sensor.bedroom_2_govee_2_battery
-                name: Bedroom 2
+                name: Entrance Govee 2
               - entity: sensor.0xb0e8e8fffe670610_battery
                 name: Cabinet
           - type: markdown
