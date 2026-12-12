@@ -23,8 +23,8 @@ controllers:
         image:
           # -- image repository
           repository: reg.yiannis.io/proxy-ghcr/seerr-team/seerr
-          # -- pinned to latest stable release tag: v3.5.0
-          digest: sha256:27602401178d54f1964442287b9f23f67a3fa2252645ee8065839ea1c3f69e45
+          # Official v3.5.2 manifest digest, verified through Harbor.
+          digest: sha256:aadee014b40e28cf9aa4928bc9d1183a6eb08f8c44d543cddc9efdcb16549be2
         # Configure the container-specific securityContext
         securityContext:
           allowPrivilegeEscalation: false
