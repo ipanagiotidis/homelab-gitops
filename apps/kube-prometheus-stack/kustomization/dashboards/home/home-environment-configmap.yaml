@@ -229,7 +229,7 @@ data:
         },
         {
           "id": 5,
-          "title": "Room and cabinet temperature",
+          "title": "Room temperatures",
           "type": "timeseries",
           "datasource": {
             "type": "prometheus",
@@ -241,7 +241,7 @@ data:
             "w": 12,
             "h": 8
           },
-          "description": "Environmental readings only; no chip temperatures. Lines stop when HA reports unavailable or scraping fails. Apollo DPS310 is offset-adjusted but calibration is pending; ESP chip temperature is not room temperature. No calibration settings are changed. SONOFF moved from living room to main bedroom on November 29, 2026. Earlier samples retain their original location; history and entity IDs are unchanged. Room mapping corrected November 30, 2026: Govee 1 is in Bedroom 2; Govee 2 moved from the main bedroom to the entrance. Entity IDs retain old room names. Earlier Govee 2 history belongs to its previous room, not the entrance.",
+          "description": "Room environmental readings only; cabinet temperature is shown separately in Cabinet air temperature so it does not expand this panel's axis range. No chip temperatures. Lines stop when HA reports unavailable or scraping fails. Apollo DPS310 is offset-adjusted but calibration is pending; ESP chip temperature is not room temperature. No calibration settings are changed. SONOFF moved from living room to main bedroom on November 29, 2026. Earlier samples retain their original location; history and entity IDs are unchanged. Room mapping corrected November 30, 2026: Govee 1 is in Bedroom 2; Govee 2 moved from the main bedroom to the entrance. Entity IDs retain old room names. Earlier Govee 2 history belongs to its previous room, not the entrance.",
           "fieldConfig": {
             "defaults": {
               "unit": "celsius",
@@ -293,13 +293,6 @@ data:
               "refId": "E",
               "expr": "max(homeassistant_temperature_celsius{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.bedroom_2_govee_2_temperature\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
               "legendFormat": "Entrance - Govee 2",
-              "instant": false,
-              "range": true
-            },
-            {
-              "refId": "F",
-              "expr": "max(homeassistant_temperature_celsius{namespace=\"home-assistant\",service=\"home-assistant\",entity=\"sensor.0xb0e8e8fffe670610_temperature\"}) and on() (min(up{namespace=\"home-assistant\",service=\"home-assistant\"}) == 1)",
-              "legendFormat": "Cabinet",
               "instant": false,
               "range": true
             },
