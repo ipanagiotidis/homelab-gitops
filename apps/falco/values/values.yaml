@@ -80,9 +80,6 @@ customRules:
     # Broader, practical runtime guardrails for this homelab. These focus on
     # post-exploit activity that is unusual in application containers without
     # enabling whole extra upstream rulesets.
-    - list: local_restricted_namespaces
-      items: [authentik, cloudflare, crowdsec, external-secrets, falco, gitea, homepage, homepage-external, media-video, monitoring, paperless-ngx, speedtest, tailscale, traefik]
-
     - list: local_shell_binaries
       items: [sh, ash, bash, dash, zsh]
 
@@ -92,8 +89,9 @@ customRules:
     - list: local_package_manager_binaries
       items: [apt, apt-get, apk, dnf, microdnf, yum, pip, pip3, npm, yarn]
 
-    - macro: local_restricted_ns_container
-      condition: container and k8s.ns.name in (local_restricted_namespaces)
+    # Cover future Kubernetes namespaces too, not host/runtime processes.
+    - macro: local_namespaced_container
+      condition: container and k8s.ns.name exists
 
     - macro: local_exec_from_tmp_or_shm
       condition: >
@@ -118,6 +116,18 @@ customRules:
         and proc.pname in (containerd-shim, runc)
         and proc.cmdline in (local_gitea_valkey_probe_cmdlines)
 
+    # The Immich chart uses this exact command for all three Valkey probes.
+    - macro: local_expected_immich_valkey_probe_shell
+      condition: >
+        k8s.ns.name=immich
+        and k8s.pod.name startswith "immich-valkey-"
+        and container.name=main
+        and container.image.repository=reg.yiannis.io/proxy-dockerhub/valkey/valkey
+        and proc.name=sh
+        and proc.exepath=/bin/busybox
+        and proc.pname in (containerd-shim, runc)
+        and proc.cmdline="sh -c valkey-cli ping | grep PONG"
+
     - list: local_speedtest_php85_cleanup_cmdlines
       items:
         - '"sh -c ''/usr/bin/php85'' ''artisan'' model:prune > ''/dev/null'' 2>&1"'
@@ -137,6 +147,7 @@ customRules:
     - macro: local_expected_healthcheck_shell
       condition: >
         local_expected_gitea_valkey_probe_shell
+        or local_expected_immich_valkey_probe_shell
         or local_expected_speedtest_php85_cleanup_shell
         or (k8s.ns.name=authentik and proc.cmdline startswith "bash /lifecycle/ak healthcheck")
         or (k8s.ns.name=authentik and container.name in (server, worker) and proc.cmdline startswith "bash /lifecycle/ak ")
@@ -165,7 +176,7 @@ customRules:
         or (k8s.ns.name=speedtest and container.name=speedtest-tracker and proc.cmdline startswith "sh -c '/usr/bin/php84' 'artisan' model:prune")
         or (k8s.ns.name=speedtest and container.name=speedtest-tracker and proc.cmdline startswith "sh -c '/usr/bin/php84' 'artisan' queue:prune-batches")
         or (k8s.ns.name=speedtest and container.name=speedtest-tracker and proc.cmdline startswith "sh -c '/usr/bin/php84' 'artisan' queue:prune-failed")
-        or (proc.cmdline startswith "sh -c -- /controller/manager wal-archive --log-destination /controller/log/postgres.json")
+        or (container.name=postgres and k8s.pod.name contains "-database-" and proc.cmdline startswith "sh -c -- /controller/manager wal-archive --log-destination /controller/log/postgres.json")
         or (k8s.ns.name=speedtest and proc.cmdline startswith "sh -c run-parts /etc/periodic/")
         or (k8s.ns.name=media-video and proc.cmdline startswith "sh -c run-parts /etc/periodic/")
         or (k8s.ns.name=media-video and proc.cmdline icontains "/usr/bin/xkbcomp")
@@ -212,17 +223,18 @@ customRules:
       priority: ERROR
       tags: [maturity_stable, mitre_execution, container, process]
 
+    # Keep rule names stable for Alertmanager. Do not log shell arguments or URLs.
     - rule: Local Download Tool Executed In Restricted Namespace
-      desc: Detect download and remote-access tooling in namespaces where it is unusual.
+      desc: Detect unexpected download and remote-access tools in Kubernetes workloads.
       condition: >
         spawned_process
-        and local_restricted_ns_container
+        and local_namespaced_container
         and proc.name in (local_download_tool_binaries)
         and not local_expected_download_tool_exec
       output: >
-        Download or remote-access tool executed in restricted namespace (user=%user.name
+        Download or remote-access tool executed in Kubernetes workload (user=%user.name
         k8s_ns=%k8s.ns.name k8s_pod=%k8s.pod.name container=%container.name
-        proc=%proc.name exepath=%proc.exepath cmdline=%proc.cmdline parent=%proc.pname)
+        proc=%proc.name exepath=%proc.exepath parent=%proc.pname)
       priority: WARNING
       tags: [maturity_stable, mitre_execution, container, process]
 
@@ -241,19 +253,19 @@ customRules:
       tags: [maturity_stable, mitre_execution, container, process]
 
     - rule: Local Shell Spawned In Restricted Namespace
-      desc: Detect shell execution in namespaces where interactive shell activity is unusual.
+      desc: Detect unexpected shell execution in Kubernetes workloads.
       condition: >
         spawned_process
-        and local_restricted_ns_container
+        and local_namespaced_container
         and proc.name in (local_shell_binaries)
         and proc.pname exists
         and not proc.pname in (local_shell_binaries)
         and not local_expected_healthcheck_shell
         and not (k8s.ns.name=media-video and k8s.pod.name startswith "jellyseerr-" and proc.cmdline startswith "sh -c NODE_ENV=production node dist/index.js")
       output: >
-        Shell spawned in restricted namespace (user=%user.name k8s_ns=%k8s.ns.name
+        Shell spawned in Kubernetes workload (user=%user.name k8s_ns=%k8s.ns.name
         k8s_pod=%k8s.pod.name container=%container.name proc=%proc.name
-        exepath=%proc.exepath cmdline=%proc.cmdline parent=%proc.pname)
+        exepath=%proc.exepath parent=%proc.pname)
       priority: WARNING
       tags: [maturity_stable, mitre_execution, container, process]
 

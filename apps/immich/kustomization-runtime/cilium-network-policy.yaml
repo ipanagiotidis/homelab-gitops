@@ -4,7 +4,7 @@ metadata:
   name: immich-server
   namespace: immich
 spec:
-  description: "Restrict Immich server to approved clients, monitoring, DNS, OAuth, and its database and cache."
+  description: "Restrict Immich server to approved clients, monitoring, DNS, OAuth, its database, cache and offline ML worker."
   endpointSelector:
     matchLabels:
       app.kubernetes.io/controller: main
@@ -85,6 +85,17 @@ spec:
     toPorts:
     - ports:
       - port: "6379"
+        protocol: TCP
+  # Match the local-only ML Service selector. The worker still denies all egress.
+  - toEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: immich
+        app.kubernetes.io/controller: main
+        app.kubernetes.io/instance: immich
+        app.kubernetes.io/name: machine-learning
+    toPorts:
+    - ports:
+      - port: "3003"
         protocol: TCP
   - toEndpoints:
     - matchLabels:
