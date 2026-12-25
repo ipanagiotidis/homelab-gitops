@@ -6,8 +6,6 @@ resources:
   - cilium-network-policy.yaml
   - ml-isolation.yaml
   - ml-models.yaml
-  # Remove after the one-time offline transfer, before enabling the ML chart.
-  - ml-loader.yaml
 
 configMapGenerator:
   - name: immich-ml-bootstrap-v2
