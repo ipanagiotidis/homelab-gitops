@@ -4,3 +4,17 @@ kind: Kustomization
 resources:
   - httproute-private.yaml
   - cilium-network-policy.yaml
+  - ml-isolation.yaml
+  - ml-models.yaml
+  # Remove after the one-time offline transfer, before enabling the ML chart.
+  - ml-loader.yaml
+
+configMapGenerator:
+  - name: immich-ml-bootstrap-v2
+    files:
+      - models.lock
+      - cache.py
+    options:
+      disableNameSuffixHash: true
+      annotations:
+        argocd.argoproj.io/sync-wave: "-5"

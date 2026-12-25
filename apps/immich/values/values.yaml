@@ -87,15 +87,98 @@ server:
       tls: []
 
 machine-learning:
+  # Keep off until the offline loader is complete, removed and isolation verified.
   enabled: false
+  service:
+    main:
+      internalTrafficPolicy: Local
   controllers:
     main:
-      containers:
-        main:
-          image:
+      replicas: 1
+      strategy: Recreate
+      pod:
+        dnsPolicy: None
+        dnsConfig:
+          nameservers: ["127.0.0.1"]
+        affinity:
+          podAffinity:
+            requiredDuringSchedulingIgnoredDuringExecution:
+              - topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchLabels:
+                    app.kubernetes.io/instance: immich
+                    app.kubernetes.io/name: server
+                    app.kubernetes.io/controller: main
+      initContainers:
+        verify-models:
+          image: &mlImage
             repository: reg.yiannis.io/proxy-ghcr/immich-app/immich-machine-learning
             tag: v4.0.1
             digest: sha256:0d8d2f2fcb6da353f4b1ed033300f96748b4a22153bea0d7c47f95053637ccc5
+          command: ["python", "-I", "-B", "/bootstrap/cache.py", "prepare"]
+          securityContext: &mlSecurity
+            runAsNonRoot: true
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: {cpu: 100m, memory: 64Mi, ephemeral-storage: 2Gi}
+            limits: {cpu: 500m, memory: 256Mi, ephemeral-storage: 3Gi}
+      containers:
+        main:
+          image: *mlImage
+          securityContext: *mlSecurity
+          resources:
+            requests: {cpu: 250m, memory: 1536Mi, ephemeral-storage: 2Gi}
+            limits: {cpu: "1", memory: 4Gi, ephemeral-storage: 3Gi}
+          env:
+            MACHINE_LEARNING_MODEL_REVISION: v2
+            MACHINE_LEARNING_CACHE_FOLDER: /cache
+            MACHINE_LEARNING_WORKERS: "1"
+            MACHINE_LEARNING_REQUEST_THREADS: "1"
+            MACHINE_LEARNING_MODEL_INTER_OP_THREADS: "1"
+            MACHINE_LEARNING_MODEL_INTRA_OP_THREADS: "1"
+            MACHINE_LEARNING_MODEL_TTL: "300"
+            HF_HUB_OFFLINE: "1"
+            HF_HUB_DISABLE_TELEMETRY: "1"
+            TRANSFORMERS_OFFLINE: "1"
+            HOME: /tmp
+            HF_HOME: /tmp/hf
+            HF_XET_CACHE: /tmp/xet
+            TRANSFORMERS_CACHE: /tmp/transformers
+            MPLCONFIGDIR: /tmp/matplotlib
+  persistence:
+    bootstrap:
+      type: configMap
+      name: immich-ml-bootstrap-v2
+      advancedMounts:
+        main:
+          verify-models:
+            - {path: /bootstrap, readOnly: true}
+    models:
+      type: persistentVolumeClaim
+      existingClaim: immich-ml-models-v2
+      advancedMounts:
+        main:
+          verify-models:
+            - {path: /models, readOnly: true}
+    cache:
+      type: emptyDir
+      sizeLimit: 2Gi
+      advancedMounts:
+        main:
+          verify-models:
+            - {path: /cache}
+          main:
+            - {path: /cache, readOnly: true}
+    tmp:
+      type: emptyDir
+      sizeLimit: 256Mi
+      advancedMounts:
+        main:
+          main:
+            - {path: /tmp}
 
 valkey:
   enabled: true

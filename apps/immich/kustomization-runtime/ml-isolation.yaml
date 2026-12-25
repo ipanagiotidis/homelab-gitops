@@ -1,0 +1,40 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: immich-ml-loader
+  annotations:
+    argocd.argoproj.io/sync-wave: "-10"
+spec:
+  description: "Model transfer uses kubectl exec stdin only; no network access."
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: immich-ml-loader
+  ingressDeny:
+    - fromEntities: [all]
+  egressDeny:
+    - toEntities: [all]
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: immich-machine-learning
+  annotations:
+    argocd.argoproj.io/sync-wave: "-10"
+spec:
+  description: "Offline inference: Immich server only. Never allow model downloads or DNS."
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: machine-learning
+  egressDeny:
+    - toEntities: [all]
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: immich
+            app.kubernetes.io/instance: immich
+            app.kubernetes.io/name: server
+            app.kubernetes.io/controller: main
+      toPorts:
+        - ports:
+            - port: "3003"
+              protocol: TCP
