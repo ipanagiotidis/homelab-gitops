@@ -130,8 +130,8 @@ machine-learning:
           image: *mlImage
           securityContext: *mlSecurity
           resources:
-            requests: {cpu: 250m, memory: 1536Mi, ephemeral-storage: 2Gi}
-            limits: {cpu: "1", memory: 4Gi, ephemeral-storage: 3Gi}
+            requests: {cpu: 250m, memory: 1536Mi, ephemeral-storage: 4Gi}
+            limits: {cpu: "1", memory: 4Gi, ephemeral-storage: 5Gi}
           env:
             MACHINE_LEARNING_MODEL_REVISION: v2
             MACHINE_LEARNING_CACHE_FOLDER: /cache
@@ -164,14 +164,15 @@ machine-learning:
           verify-models:
             - {path: /models, readOnly: true}
     cache:
+      # ONNX writes locks and optimized graphs beside the verified pod-local copies.
       type: emptyDir
-      sizeLimit: 2Gi
+      sizeLimit: 4Gi
       advancedMounts:
         main:
           verify-models:
             - {path: /cache}
           main:
-            - {path: /cache, readOnly: true}
+            - {path: /cache}
     tmp:
       type: emptyDir
       sizeLimit: 256Mi
