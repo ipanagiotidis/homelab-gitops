@@ -87,8 +87,8 @@ server:
       tls: []
 
 machine-learning:
-  # Keep off until the offline loader is complete, removed and isolation verified.
-  enabled: false
+  # Isolated pilot only. Keep application ML and server egress to TCP 3003 disabled.
+  enabled: true
   service:
     main:
       internalTrafficPolicy: Local
