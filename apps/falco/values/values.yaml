@@ -128,6 +128,28 @@ customRules:
         and proc.pname in (containerd-shim, runc)
         and proc.cmdline="sh -c valkey-cli ping | grep PONG"
 
+    # Immich OpenTelemetry uses systeminformation to read local interface counters.
+    # Falco limits comparison literals to 256 bytes. These two halves cover all
+    # 317 characters, including the final space; never match the prefix alone.
+    - macro: local_expected_immich_network_metrics_shell
+      condition: >
+        k8s.ns.name=immich
+        and k8s.pod.name startswith "immich-server-"
+        and container.name=main
+        and container.image.repository=reg.yiannis.io/proxy-ghcr/immich-app/immich-server
+        and proc.name=sh
+        and proc.exepath=/usr/bin/dash
+        and proc.pname in (immich-api, immich)
+        and (proc.cmdline="sh -c ip route 2> /dev/null | grep default"
+        or (len(proc.cmdline)=317
+        and proc.cmdline startswith "sh -c cat /sys/class/net/eth0/operstate;
+        cat /sys/class/net/eth0/statistics/rx_bytes;
+        cat /sys/class/net/eth0/statistics/tx_bytes;
+        cat /sys/class/net/eth0/statistics/rx_dropped; "
+        and proc.cmdline endswith "cat /sys/class/net/eth0/statistics/rx_errors;
+        cat /sys/class/net/eth0/statistics/tx_dropped;
+        cat /sys/class/net/eth0/statistics/tx_errors; "))
+
     - list: local_speedtest_php85_cleanup_cmdlines
       items:
         - '"sh -c ''/usr/bin/php85'' ''artisan'' model:prune > ''/dev/null'' 2>&1"'
@@ -261,6 +283,7 @@ customRules:
         and proc.pname exists
         and not proc.pname in (local_shell_binaries)
         and not local_expected_healthcheck_shell
+        and not local_expected_immich_network_metrics_shell
         and not (k8s.ns.name=media-video and k8s.pod.name startswith "jellyseerr-" and proc.cmdline startswith "sh -c NODE_ENV=production node dist/index.js")
       output: >
         Shell spawned in Kubernetes workload (user=%user.name k8s_ns=%k8s.ns.name
