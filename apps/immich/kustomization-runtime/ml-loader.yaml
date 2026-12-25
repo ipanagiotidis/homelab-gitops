@@ -1,7 +1,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: immich-ml-loader-v2
+  name: immich-ml-loader-v2-r2
 spec:
   # No TTL or Argo hook: a completed transfer must not run again on every sync.
   activeDeadlineSeconds: 3600
@@ -36,8 +36,9 @@ spec:
             capabilities:
               drop: ["ALL"]
           resources:
-            requests: {cpu: 50m, memory: 64Mi}
-            limits: {cpu: 500m, memory: 192Mi}
+            # Budget for filesystem cache as well as the Python processes.
+            requests: {cpu: 100m, memory: 1536Mi}
+            limits: {cpu: 500m, memory: 2Gi}
           volumeMounts:
             - {name: models, mountPath: /models}
             - {name: bootstrap, mountPath: /bootstrap, readOnly: true}

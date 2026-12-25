@@ -10,6 +10,7 @@ from pathlib import Path
 
 LOCK = Path(__file__).with_name("models.lock")
 MODELS = Path("/models/verified")
+SYNC_INTERVAL = 8 * 1024 * 1024
 
 
 def check_files(stream=None, destination=None):
@@ -28,6 +29,7 @@ def check_files(stream=None, destination=None):
             target.parent.mkdir(parents=True, exist_ok=True)
         remaining = int(size)
         digest = hashlib.sha256()
+        pending = 0
         with reader as source, target.open("wb") as output:
             while remaining:
                 block = source.read(min(remaining, 1024 * 1024))
@@ -36,6 +38,12 @@ def check_files(stream=None, destination=None):
                 output.write(block)
                 digest.update(block)
                 remaining -= len(block)
+                # Bound dirty writes to NFS and the init container's disk cache.
+                pending += len(block)
+                if destination and (pending >= SYNC_INTERVAL or not remaining):
+                    output.flush()
+                    os.fsync(output.fileno())
+                    pending = 0
         if digest.hexdigest() != expected:
             raise SystemExit(f"Checksum mismatch: {name}")
 
