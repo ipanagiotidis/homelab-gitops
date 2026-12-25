@@ -19,6 +19,8 @@ immich:
 server:
   controllers:
     main:
+      # Avoid concurrent server versions during database migrations.
+      strategy: Recreate
       pod:
         securityContext:
           runAsUser: 1001
@@ -31,9 +33,8 @@ server:
         main:
           image:
             repository: reg.yiannis.io/proxy-ghcr/immich-app/immich-server
-            # pinned release: v3.3.3
-            tag: v3.3.3
-            digest: sha256:bae7664ff3aa4c2c1fcbdcdd86b40b105643c5f861f3e6a770fc760089f25862
+            tag: v4.0.1
+            digest: sha256:f77527b0defb6cb2a031913d654664096258383d80888cae77c15661b9593907
           resources:
             requests:
               cpu: 2000m
@@ -93,8 +94,8 @@ machine-learning:
         main:
           image:
             repository: reg.yiannis.io/proxy-ghcr/immich-app/immich-machine-learning
-            tag: v3.3.3
-            digest: sha256:73915f07e1f4289ba45b174c58443db74cef47ddf502613f475fc5e52458ea42
+            tag: v4.0.1
+            digest: sha256:0d8d2f2fcb6da353f4b1ed033300f96748b4a22153bea0d7c47f95053637ccc5
 
 valkey:
   enabled: true
