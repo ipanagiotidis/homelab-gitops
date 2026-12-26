@@ -101,3 +101,28 @@ data:
               summary: Repeated Argo CD permission denials
               description: At least 30 PermissionDenied server calls in 10 minutes. Check RBAC and authorized clients before suspecting abuse. Excludes routine expired-session Unauthenticated responses and IdP availability failures.
               event_count: '{{ printf "%.0f" $value }}'
+          # The pod and all arbitrary log fields stay local. Bound every output
+          # dimension before aggregation; do not use the Falco pod as the app.
+          - alert: FalcoWorkloadWarning
+            expr: |
+              sum by (rule_name, affected_ns, workload, parent, process) (
+                count_over_time({cluster="homelab",namespace="falco",container="falco",job="falco/falco"}
+                  | json rule_name="rule", level="priority", ns="output_fields[\"k8s.ns.name\"]",
+                    target="output_fields[\"k8s.pod.name\"]", child="output_fields[\"proc.name\"]",
+                    caller="output_fields[\"proc.pname\"]"
+                  | __error__="" | level="Warning"
+                  | rule_name=~"Local (Shell Spawned In Restricted Namespace|Download Tool Executed In Restricted Namespace|Package Manager Executed In Container)"
+                  | label_format affected_ns=`{{if eq .ns "argocd" "authentik" "cert-manager" "cilium-secrets" "cloudflare" "cnpg-system" "crowdsec" "csi-driver-nfs" "default" "external-secrets" "falco" "flaresolverr" "gitea" "harbor" "home-assistant" "homepage" "homepage-external" "immich" "kube-node-lease" "kube-public" "kube-system" "kubelet-serving-cert-approver" "kyverno" "local-path-storage" "media-video" "metallb-system" "monitoring" "paperless-ngx" "reflector" "reloader" "speedtest" "tailscale" "traefik" "trivy-system" "vpa-system"}}{{.ns}}{{else}}unknown{{end}}`,
+                    workload=`{{regexReplaceAll "(?s)^((immich-database|immich-server|immich-machine-learning|immich-valkey|scan-vulnerabilityreport|gitea-valkey-cluster|gitea|jellyfin|jellyseerr|seerr|prowlarr|sonarr|radarr|qbittorrent|authentik-server|authentik-worker|argocd-server|argocd-repo-server|traefik|loki|prometheus|alertmanager|kube-prometheus-stack-grafana|home-assistant|zigbee2mqtt|mosquitto|other)(-.*)?|.*)$" .target "${2}" | default "other"}}`,
+                    process=`{{if eq .child "sh" "ash" "bash" "dash" "zsh" "curl" "wget" "nc" "ncat" "netcat" "socat" "ftp" "tftp" "apt" "apt-get" "apk" "dnf" "microdnf" "yum" "pip" "pip3" "npm" "yarn"}}{{.child}}{{else}}other{{end}}`,
+                    parent=`{{if eq .caller "postgres" "immich" "immich-api" "containerd-shim" "runc" "init" "sh" "bash" "dash" "node" "python" "python3" "gitea" "valkey-server" "php" "php-fpm" "tini" "java" "nginx"}}{{.caller}}{{else}}other{{end}}`
+                  | __error__="" [10m])
+              ) > 0
+            labels:
+              severity: warning
+              notification_class: security-event
+              detector: falco-loki
+              namespace: falco
+            annotations:
+              summary: Falco workload warning
+              event_count: '{{ printf "%.0f" $value }}'

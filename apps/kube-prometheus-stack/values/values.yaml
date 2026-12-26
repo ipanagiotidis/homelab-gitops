@@ -10,6 +10,11 @@ alertmanager:
       http_config:
         follow_redirects: false
     inhibit_rules:
+      # Keep the generic metric warning when no matching log alert arrives.
+      # Critical events and different rules never match this inhibition.
+      - source_matchers: ['alertname="FalcoWorkloadWarning"', 'detector="falco-loki"', 'severity="warning"', 'rule_name!=""']
+        target_matchers: ['alertname="FalcoWarningEvent"', 'severity="warning"']
+        equal: [namespace, rule_name]
       # A cluster-wide delivery failure supersedes its matching instance warning.
       - source_matchers:
           - 'alertname="AlertmanagerClusterFailedToSendAlerts"'
@@ -41,6 +46,12 @@ alertmanager:
           repeat_interval: 1m
         - receiver: 'null'
           matchers: ['alertname="InfoInhibitor"']
+        - receiver: pushover-falco-workload
+          matchers: ['alertname="FalcoWorkloadWarning"', 'detector="falco-loki"', 'severity="warning"']
+          group_by: [affected_ns, workload, rule_name]
+          group_wait: 30s
+          group_interval: 5m
+          repeat_interval: 24h
         - receiver: pushover-application-security
           matchers: ['notification_class="security-event"', 'detector="loki-ruler"']
           group_by: [namespace, app, alertname, severity]
@@ -100,6 +111,24 @@ alertmanager:
               {{ end }}
               Open Grafana for details; raw annotations and logs are not sent.
             # Explicitly empty: omission defaults to Alertmanager's own URL.
+            url: ''
+            url_title: ''
+      - name: pushover-falco-workload
+        pushover_configs:
+          - user_key_file: /etc/alertmanager/secrets/alertmanager-notification-credentials/pushover-user-key
+            token_file: /etc/alertmanager/secrets/alertmanager-notification-credentials/pushover-api-token
+            send_resolved: false
+            priority: '0'
+            title: >-
+              [Falco] {{ if eq .CommonLabels.rule_name "Local Shell Spawned In Restricted Namespace" }}Shell{{ else if eq .CommonLabels.rule_name "Local Download Tool Executed In Restricted Namespace" }}Network tool{{ else }}Package manager{{ end }}
+              in {{ if match "^(immich-database|immich-server|immich-machine-learning|immich-valkey|scan-vulnerabilityreport|gitea-valkey-cluster|gitea|jellyfin|jellyseerr|seerr|prowlarr|sonarr|radarr|qbittorrent|authentik-server|authentik-worker|argocd-server|argocd-repo-server|traefik|loki|prometheus|alertmanager|kube-prometheus-stack-grafana|home-assistant|zigbee2mqtt|mosquitto|other)$" .CommonLabels.workload }}{{ .CommonLabels.workload }}{{ else }}unknown workload{{ end }}
+            message: |-
+              Warning | Namespace: {{ if match "^(argocd|authentik|cert-manager|cilium-secrets|cloudflare|cnpg-system|crowdsec|csi-driver-nfs|default|external-secrets|falco|flaresolverr|gitea|harbor|home-assistant|homepage|homepage-external|immich|kube-node-lease|kube-public|kube-system|kubelet-serving-cert-approver|kyverno|local-path-storage|media-video|metallb-system|monitoring|paperless-ngx|reflector|reloader|speedtest|tailscale|traefik|trivy-system|vpa-system)$" .CommonLabels.affected_ns }}{{ .CommonLabels.affected_ns }}{{ else }}unknown{{ end }}
+              {{ range $i, $a := .Alerts.Firing }}{{ if lt $i 3 }}
+              {{ if match "^(postgres|immich|immich-api|containerd-shim|runc|init|sh|bash|dash|node|python|python3|gitea|valkey-server|php|php-fpm|tini|java|nginx)$" $a.Labels.parent }}{{ $a.Labels.parent }}{{ else }}other{{ end }} -> {{ if match "^(sh|ash|bash|dash|zsh|curl|wget|nc|ncat|netcat|socat|ftp|tftp|apt|apt-get|apk|dnf|microdnf|yum|pip|pip3|npm|yarn)$" $a.Labels.process }}{{ $a.Labels.process }}{{ else }}other{{ end }}: {{ if match "^[0-9]{1,9}$" $a.Annotations.event_count }}{{ $a.Annotations.event_count }}{{ else }}unknown{{ end }} in 10m
+              Alert since {{ $a.StartsAt | tz "Europe/Zurich" | date "02 Jan 15:04 MST" }}
+              {{ end }}{{ end }}{{ if gt (len .Alerts.Firing) 3 }}More process pairs in local logs.
+              {{ end }}{{ if eq .CommonLabels.workload "immich-database" }}Check WAL archives and maintenance.{{ else if eq .CommonLabels.workload "scan-vulnerabilityreport" }}Check Trivy scan jobs.{{ else }}Verify expected maintenance or job activity.{{ end }} Review Falco logs if unexpected.
             url: ''
             url_title: ''
       - name: pushover-application-security
